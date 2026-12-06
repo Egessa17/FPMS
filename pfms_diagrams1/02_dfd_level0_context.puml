@@ -1,0 +1,29 @@
+@startuml 02_dfd_level0_context
+title PFMS - DFD Level 0 (Context Diagram)
+skinparam shadowing false
+left to right direction
+
+rectangle "Administrator" as E1
+rectangle "Directors (A, B, C)" as E2
+rectangle "System Administrator" as E3
+rectangle "Source records\n(HMS / shift books)" as E4
+rectangle "Banks, MTN MoMo,\nAirtel Money / Merchant" as E5
+rectangle "Suppliers & Staff" as E6
+rectangle "Email Service" as E7
+
+usecase "0\nPalace Financial\nManagement System" as P0
+
+E4 --> P0 : shift figures (read by Administrator)
+E1 --> P0 : shift entries, expenses,\nrequisitions, invoices, payroll inputs,\nstaff register, duty roster
+P0 --> E1 : validation results, shift summaries,\nreports
+E2 --> P0 : requisition & payroll decisions,\nreport requests
+P0 --> E2 : summaries, payroll for approval,\nfinancial reports
+E3 --> P0 : create users & credentials, unlock decisions,\ndiagnostic actions
+P0 --> E3 : health, security alerts, vulnerabilities,\nerror & user logs (PDF), no financial figures
+E5 --> P0 : channel statements / banking slips
+P0 --> E5 : banking & transfer records
+E7 --> P0 : delivery status
+E6 --> P0 : invoices, salary details
+P0 --> E6 : payments, payslips
+P0 --> E7 : one-time passcodes (OTP)
+@enduml

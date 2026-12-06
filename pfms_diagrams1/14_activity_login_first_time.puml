@@ -1,0 +1,77 @@
+@startuml 14_activity_login_first_time
+title PFMS - Activity: Login, First-time Setup and Email OTP (2FA)
+skinparam shadowing false
+
+|System Administrator|
+start
+:Create user (name, role: Administrator / Director);
+|PFMS|
+:Generate username and temporary password;
+:Store password as a salted hash;
+:Flag account "must change password and set email";
+|System Administrator|
+:Hand credentials to the user securely;
+
+|User|
+:Open PFMS login screen;
+:Enter username and password;
+
+|PFMS|
+if (Username and password valid?) then (no)
+  :Log failed attempt;
+  if (Too many failures?) then (yes)
+    :Temporarily lock account;
+    :Alert System Administrator;
+  else (no)
+  endif
+  |User|
+  :Show error and retry;
+  stop
+else (yes)
+endif
+
+|PFMS|
+if (First login or password reset?) then (yes)
+  |User|
+  :Enter new password;
+  if (First login?) then (yes)
+    :Enter own email address;
+  else (reset)
+  endif
+  :Click Update;
+  |PFMS|
+  :Validate password policy\n(reject the temporary password);
+  :Send OTP to the registered email\n(new email on first login);
+  |User|
+  :Enter OTP;
+  |PFMS|
+  if (OTP valid and not expired?) then (yes)
+    :Save new password hash;
+    :Save email as verified (first login);
+    :Clear "must change" flag;
+  else (no)
+    :Reject, log failed OTP, allow limited retries;
+    |User|
+    stop
+  endif
+else (no)
+  |PFMS|
+  :Send OTP to the registered email;
+  |User|
+  :Enter OTP;
+  |PFMS|
+  if (OTP valid and not expired?) then (no)
+    :Log failed OTP, allow limited retries;
+    |User|
+    stop
+  else (yes)
+  endif
+endif
+
+|PFMS|
+:Start session with role permissions;
+:Log successful login;
+|User|
+:See role-based home (Administrator / Director);
+stop
+@enduml

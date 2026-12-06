@@ -1,0 +1,34 @@
+@startuml 19_sequence_login_otp
+title PFMS - Sequence: Normal Login with Email OTP (2FA)
+skinparam shadowing false
+autonumber
+
+actor User as U
+participant "Login Screen" as UI
+participant "Auth Service" as AS
+participant "Email Service" as EM
+database "Database" as DB
+participant "Audit Log" as AL
+
+U -> UI : username + password
+UI -> AS : authenticate(...)
+AS -> DB : verify hash, account active?
+alt credentials valid and account active
+  AS -> AS : generate random OTP (short expiry)
+  AS -> DB : store OTP hash + expiry
+  AS -> EM : send OTP to registered email
+  EM --> U : OTP email
+  U -> UI : enter OTP
+  UI -> AS : verifyOtp(otp)
+  alt OTP valid
+    AS -> AL : log(login success)
+    AS --> UI : session with role permissions
+  else invalid / expired
+    AS -> AL : log(failed OTP)
+    AS --> UI : error (limited retries, then lock)
+  end
+else invalid or suspended
+  AS -> AL : log(failed login)
+  AS --> UI : error
+end
+@enduml

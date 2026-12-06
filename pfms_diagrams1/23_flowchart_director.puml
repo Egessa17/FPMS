@@ -1,0 +1,42 @@
+@startuml 23_flowchart_director
+title PFMS - Flowchart: Director (A, B, C)
+skinparam shadowing false
+
+start
+:Log in with password + email OTP;
+:View dashboard (read-only);
+repeat
+  :Choose task;
+  switch (Task?)
+  case (Requisitions)
+    :Open pending requisitions;
+    :Review request and amount;
+    if (Approve?) then (yes)
+      :Approve, add note;
+    else (no)
+      :Reject with reason;
+    endif
+    :Decision logged\n(director, time, note);
+  case (Payroll)
+    :Open submitted payroll and payslips;
+    if (Approve?) then (yes)
+      :Approve payroll;
+    else (no)
+      :Reject with reason;
+    endif
+    :Decision logged\n(director, time, note);
+  case (Reports)
+    :Select scope (Day / Night / Daily),\nperiod and comparison;
+    :View profit / loss, debt, credit,\nexternal financing, trends, charts;
+    :Export PDF / Excel if needed;
+  case (Staff performance)
+    :View staff on duty and department\nresults by shift and period;
+  endswitch
+repeat while (Another task?) is (yes)
+:Log out;
+stop
+note right
+  Directors cannot edit shift data.
+  Any one Director may approve.
+end note
+@enduml

@@ -1,0 +1,38 @@
+@startuml 10_sequence_report_generation
+title PFMS - Sequence: Generate and Export a Financial Report
+skinparam shadowing false
+autonumber
+
+actor "Director / Administrator" as U
+participant "Web UI" as UI
+participant "Report Service" as RS
+participant "Analytics Engine" as AE
+database "Database" as DB
+participant "Chart Builder" as CB
+participant "Export Service" as EX
+participant "Audit Log" as AL
+
+U -> UI : Choose scope (Day / Night / Daily),\nperiod and comparison
+UI -> RS : generate(scope, period, comparison)
+RS -> DB : fetch closed shifts, expenses, debt, loans,\napproved payroll, banking
+DB --> RS : records + list of open shifts / pending payroll
+RS -> AE : aggregate(records)
+AE --> RS : revenue, expenses, profit/loss, credit,\ndebt, external financing
+RS -> AE : trends(current, comparison period)
+AE --> RS : growth %, moving averages
+RS -> AE : compare(scope, period, department)
+AE --> RS : comparison series
+RS -> CB : build charts(trend + comparison series)
+CB --> RS : chart images
+RS --> UI : report preview (provisional flag if needed)
+
+opt export
+  U -> UI : Export (PDF / Excel)
+  UI -> EX : export(report)
+  EX --> UI : file
+  UI --> U : download
+end
+
+RS -> DB : save to report archive
+RS -> AL : log(report generated, user, period)
+@enduml

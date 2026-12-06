@@ -1,0 +1,28 @@
+@startuml 16_sequence_security_audit_pdf
+title PFMS - Sequence: Security Monitoring and PDF Log Download
+skinparam shadowing false
+autonumber
+
+actor "System Administrator" as SA
+participant "Web UI" as UI
+participant "Monitoring Service" as MS
+database "Health & Security Logs" as DB
+participant "PDF Export Service" as PE
+participant "Audit Log" as AL
+
+MS -> DB : record events (attacks, failed logins,\nvulnerability findings, errors)
+MS -> SA : alert on threshold or attack
+
+SA -> UI : Open security dashboard
+UI -> MS : getSecuritySummary()
+MS -> DB : query events (financial data excluded)
+DB --> MS : events
+MS --> UI : attacks, vulnerabilities, user activity
+
+SA -> UI : Download logs (type, date range)
+UI -> PE : exportPdf(type, range)
+PE -> DB : fetch logs
+PE --> UI : PDF file
+UI --> SA : download
+PE -> AL : log(export, SA, type, range)
+@enduml

@@ -1,0 +1,38 @@
+@startuml 17_activity_staff_management
+title PFMS - Activity: Staff Register, Duty Roster and Performance
+skinparam shadowing false
+
+|Administrator|
+start
+:Open Staff module;
+if (Change to staff register?) then (add)
+  :Select department;
+  :Enter staff details\n(name, role, pay details);
+  |PFMS|
+  :Save staff under department;
+  :Write audit log entry;
+else (deactivate)
+  |Administrator|
+  :Select staff member;
+  :Deactivate (with reason and date);
+  |PFMS|
+  :Keep history (past shifts, payroll);
+  :Remove from future rosters and payroll;
+  :Write audit log entry;
+endif
+
+|Administrator|
+:At each shift, select staff on duty\nper department (one or more);
+|PFMS|
+:Save duty roster against the shift;
+:Offer active staff only;
+
+|Administrator|
+:Prepare payroll;
+|PFMS|
+:Load active staff from register;
+
+|Directors|
+:View staff performance report\n(shifts worked, department results\nwhile on duty);
+stop
+@enduml

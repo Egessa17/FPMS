@@ -1,0 +1,600 @@
+{
+  "name": "PFMS local example",
+  "values": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8018",
+      "enabled": true,
+      "type": "default"
+    },
+    {
+      "key": "mailpit_url",
+      "value": "http://localhost:8025",
+      "enabled": true,
+      "type": "default"
+    },
+    {
+      "key": "username",
+      "value": "",
+      "enabled": true,
+      "type": "default"
+    },
+    {
+      "key": "password",
+      "value": "",
+      "enabled": true,
+      "type": "secret"
+    },
+    {
+      "key": "email",
+      "value": "synthetic@example.com",
+      "enabled": true,
+      "type": "default"
+    },
+    {
+      "key": "new_password",
+      "value": "",
+      "enabled": true,
+      "type": "secret"
+    },
+    {
+      "key": "otp",
+      "value": "",
+      "enabled": true,
+      "type": "secret"
+    },
+    {
+      "key": "invalid_otp",
+      "value": "000000",
+      "enabled": true,
+      "type": "secret"
+    },
+    {
+      "key": "challenge_token",
+      "value": "",
+      "enabled": true,
+      "type": "secret"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "enabled": true,
+      "type": "secret"
+    },
+    {
+      "key": "system_administrator_token",
+      "value": "",
+      "enabled": true,
+      "type": "secret"
+    },
+    {
+      "key": "director_token",
+      "value": "",
+      "enabled": true,
+      "type": "secret"
+    },
+    {
+      "key": "administrator_token",
+      "value": "",
+      "enabled": true,
+      "type": "secret"
+    },
+    {
+      "key": "new_user_role",
+      "value": "administrator",
+      "enabled": true,
+      "type": "default"
+    },
+    {
+      "key": "user_id",
+      "value": "",
+      "enabled": true,
+      "type": "default"
+    },
+    {
+      "key": "target_username",
+      "value": "",
+      "enabled": true,
+      "type": "default"
+    },
+    {
+      "key": "temporary_password",
+      "value": "",
+      "enabled": true,
+      "type": "secret"
+    },
+    {
+      "key": "new_email",
+      "value": "synthetic-new@example.com",
+      "enabled": true,
+      "type": "default"
+    },
+    {
+      "key": "email_change_id",
+      "value": "",
+      "enabled": true,
+      "type": "default"
+    },
+    {
+      "key": "department_id",
+      "value": "",
+      "enabled": true,
+      "type": "default"
+    },
+    {
+      "key": "department_version",
+      "value": "",
+      "enabled": true,
+      "type": "default"
+    },
+    {
+      "key": "service_id",
+      "value": "",
+      "enabled": true,
+      "type": "default"
+    },
+    {
+      "key": "service_version",
+      "value": "",
+      "enabled": true,
+      "type": "default"
+    },
+    {
+      "key": "staff_id",
+      "value": "",
+      "enabled": true,
+      "type": "default"
+    },
+    {
+      "key": "staff_version",
+      "value": "",
+      "enabled": true,
+      "type": "default"
+    },
+    {
+      "key": "setup_code",
+      "value": "SYNTHETIC_OPD",
+      "enabled": true,
+      "type": "default"
+    },
+    {
+      "key": "opening_id",
+      "value": "",
+      "enabled": true,
+      "type": "default"
+    },
+    {
+      "key": "opening_version",
+      "value": "",
+      "enabled": true,
+      "type": "default"
+    },
+    {
+      "key": "opening_date",
+      "value": "",
+      "enabled": true,
+      "type": "default"
+    },
+    {
+      "key": "opening_cash",
+      "value": "",
+      "enabled": true,
+      "type": "default"
+    },
+    {
+      "key": "opening_debt",
+      "value": "",
+      "enabled": true,
+      "type": "default"
+    },
+    {
+      "key": "business_date",
+      "value": "",
+      "enabled": true,
+      "type": "default"
+    },
+    {
+      "key": "shift_id",
+      "value": "",
+      "enabled": true,
+      "type": "default"
+    },
+    {
+      "key": "shift_version",
+      "value": "",
+      "enabled": true,
+      "type": "default"
+    },
+    {
+      "key": "line_id",
+      "value": "",
+      "enabled": true,
+      "type": "default"
+    },
+    {
+      "key": "movement_id",
+      "value": "",
+      "enabled": true,
+      "type": "default"
+    },
+    {
+      "key": "expected_cash",
+      "value": "",
+      "enabled": true,
+      "type": "default"
+    },
+    {
+      "key": "cash_counted",
+      "value": "",
+      "enabled": true,
+      "type": "default"
+    },
+    {
+      "key": "banked",
+      "value": "",
+      "enabled": true,
+      "type": "default"
+    },
+    {
+      "key": "bank_reference",
+      "value": "",
+      "enabled": true,
+      "type": "default"
+    },
+    {
+      "key": "variance_reason",
+      "value": "",
+      "enabled": true,
+      "type": "default"
+    },
+    {
+      "key": "pharmacy_department_id",
+      "value": "",
+      "enabled": true,
+      "type": "default"
+    },
+    {
+      "key": "medicine_id",
+      "value": "",
+      "enabled": true,
+      "type": "default"
+    },
+    {
+      "key": "medicine_version",
+      "value": "",
+      "enabled": true,
+      "type": "default"
+    },
+    {
+      "key": "medicine_name",
+      "value": "",
+      "enabled": true,
+      "type": "default"
+    },
+    {
+      "key": "medicine_unit",
+      "value": "",
+      "enabled": true,
+      "type": "default"
+    },
+    {
+      "key": "medicine_category",
+      "value": "",
+      "enabled": true,
+      "type": "default"
+    },
+    {
+      "key": "medicine_new_price",
+      "value": "",
+      "enabled": true,
+      "type": "default"
+    },
+    {
+      "key": "medicine_edit_reason",
+      "value": "",
+      "enabled": true,
+      "type": "default"
+    },
+    {
+      "key": "medicine_page",
+      "value": "1",
+      "enabled": true,
+      "type": "default"
+    },
+    {
+      "key": "unlock_id",
+      "value": "",
+      "enabled": true,
+      "type": "default"
+    },
+    {
+      "key": "unlock_version",
+      "value": "",
+      "enabled": true,
+      "type": "default"
+    },
+    {
+      "key": "revision",
+      "value": "",
+      "enabled": true,
+      "type": "default"
+    },
+    {
+      "key": "workflow_reason",
+      "value": "",
+      "enabled": true,
+      "type": "default"
+    },
+    {
+      "key": "requisition_id",
+      "value": "",
+      "enabled": true,
+      "type": "default"
+    },
+    {
+      "key": "requisition_version",
+      "value": "",
+      "enabled": true,
+      "type": "default"
+    },
+    {
+      "key": "requisition_item",
+      "value": "",
+      "enabled": true,
+      "type": "default"
+    },
+    {
+      "key": "requester_name",
+      "value": "",
+      "enabled": true,
+      "type": "default"
+    },
+    {
+      "key": "requisition_amount",
+      "value": "",
+      "enabled": true,
+      "type": "default"
+    },
+    {
+      "key": "requisition_decision",
+      "value": "",
+      "enabled": true,
+      "type": "default"
+    },
+    {
+      "key": "supplier_name",
+      "value": "",
+      "enabled": true,
+      "type": "default"
+    },
+    {
+      "key": "invoice_number",
+      "value": "",
+      "enabled": true,
+      "type": "default"
+    },
+    {
+      "key": "invoice_date",
+      "value": "",
+      "enabled": true,
+      "type": "default"
+    },
+    {
+      "key": "invoice_total",
+      "value": "",
+      "enabled": true,
+      "type": "default"
+    },
+    {
+      "key": "invoice_id",
+      "value": "",
+      "enabled": true,
+      "type": "default"
+    },
+    {
+      "key": "invoice_version",
+      "value": "",
+      "enabled": true,
+      "type": "default"
+    },
+    {
+      "key": "payment_id",
+      "value": "",
+      "enabled": true,
+      "type": "default"
+    },
+    {
+      "key": "payment_key",
+      "value": "",
+      "enabled": true,
+      "type": "default"
+    },
+    {
+      "key": "payment_amount",
+      "value": "",
+      "enabled": true,
+      "type": "default"
+    },
+    {
+      "key": "payment_channel",
+      "value": "",
+      "enabled": true,
+      "type": "default"
+    },
+    {
+      "key": "attachment_id",
+      "value": "",
+      "enabled": true,
+      "type": "default"
+    },
+    {
+      "key": "pay_profile_id",
+      "value": "",
+      "enabled": true,
+      "type": "default"
+    },
+    {
+      "key": "pay_profile_version",
+      "value": "",
+      "enabled": true,
+      "type": "default"
+    },
+    {
+      "key": "monthly_salary",
+      "value": "",
+      "enabled": true,
+      "type": "default"
+    },
+    {
+      "key": "staff_bank_name",
+      "value": "",
+      "enabled": true,
+      "type": "default"
+    },
+    {
+      "key": "staff_bank_account",
+      "value": "",
+      "enabled": true,
+      "type": "default"
+    },
+    {
+      "key": "payroll_id",
+      "value": "",
+      "enabled": true,
+      "type": "default"
+    },
+    {
+      "key": "payroll_version",
+      "value": "",
+      "enabled": true,
+      "type": "default"
+    },
+    {
+      "key": "payroll_month",
+      "value": "",
+      "enabled": true,
+      "type": "default"
+    },
+    {
+      "key": "daily_allowance_total",
+      "value": "",
+      "enabled": true,
+      "type": "default"
+    },
+    {
+      "key": "advance_recovery",
+      "value": "",
+      "enabled": true,
+      "type": "default"
+    },
+    {
+      "key": "medical_deduction",
+      "value": "",
+      "enabled": true,
+      "type": "default"
+    },
+    {
+      "key": "local_service_tax",
+      "value": "",
+      "enabled": true,
+      "type": "default"
+    },
+    {
+      "key": "payroll_decision",
+      "value": "",
+      "enabled": true,
+      "type": "default"
+    },
+    {
+      "key": "finance_amount",
+      "value": "",
+      "enabled": true,
+      "type": "default"
+    },
+    {
+      "key": "finance_reference",
+      "value": "",
+      "enabled": true,
+      "type": "default"
+    },
+    {
+      "key": "finance_key",
+      "value": "",
+      "enabled": true,
+      "type": "default"
+    },
+    {
+      "key": "treasury_entry_id",
+      "value": "",
+      "enabled": true,
+      "type": "default"
+    },
+    {
+      "key": "lending_director_id",
+      "value": "",
+      "enabled": true,
+      "type": "default"
+    },
+    {
+      "key": "loan_description",
+      "value": "",
+      "enabled": true,
+      "type": "default"
+    },
+    {
+      "key": "loan_opening_date",
+      "value": "",
+      "enabled": true,
+      "type": "default"
+    },
+    {
+      "key": "loan_opening_principal",
+      "value": "",
+      "enabled": true,
+      "type": "default"
+    },
+    {
+      "key": "loan_id",
+      "value": "",
+      "enabled": true,
+      "type": "default"
+    },
+    {
+      "key": "loan_version",
+      "value": "",
+      "enabled": true,
+      "type": "default"
+    },
+    {
+      "key": "report_date",
+      "value": "2026-09-07",
+      "enabled": true,
+      "type": "default"
+    },
+    {
+      "key": "report_reason",
+      "value": "Review financial period",
+      "enabled": true,
+      "type": "default"
+    },
+    {
+      "key": "report_id",
+      "value": "",
+      "enabled": true,
+      "type": "default"
+    },
+    {
+      "key": "report_export_id",
+      "value": "",
+      "enabled": true,
+      "type": "default"
+    },
+    {
+      "key": "comparison_department_id",
+      "value": "",
+      "enabled": true,
+      "type": "default"
+    }
+  ],
+  "_postman_variable_scope": "environment"
+}

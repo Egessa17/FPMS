@@ -1,0 +1,63 @@
+@startuml 21_flowchart_overall_system
+title PFMS - Flowchart: Overall System (daily to annual cycle)
+skinparam shadowing false
+skinparam defaultFontSize 12
+
+start
+:User opens PFMS login screen;
+:Enter username and password;
+if (Credentials valid and account active?) then (no)
+  :Show error, log attempt;
+  if (Too many failures?) then (yes)
+    :Lock account, alert System Administrator;
+  else (no)
+  endif
+  stop
+else (yes)
+endif
+:Send OTP to registered email;
+:Enter OTP;
+if (OTP valid?) then (no)
+  :Show error, log attempt;
+  stop
+else (yes)
+endif
+if (First login or password reset?) then (yes)
+  :Set new password (and email on first login);
+else (no)
+endif
+
+switch (Role?)
+case (Administrator)
+  :Administrator home\n(shift entry, staff, requisitions,\nloans, payroll, reports);
+case (Director)
+  :Director home\n(approvals, dashboard, reports);
+case (System Administrator)
+  :System Administrator home\n(users, health, security, unlock);
+endswitch
+
+partition "Daily financial cycle" {
+  :Administrator enters Day shift\n(per department, per payment channel);
+  :Administrator enters Night shift\n(next morning or with Day shift);
+  :System reconciles cash, credit and expenses;
+  if (Variance explained and shift submitted?) then (yes)
+    :Shift closed and locked;
+  else (no)
+    :Shift stays in draft;
+  endif
+  :Cash banked, banking recorded;
+  :Daily report = Day + Night;
+}
+
+partition "Approvals" {
+  :Requisitions and payroll\nwait for any one Director;
+  :Approval or rejection logged;
+}
+
+partition "Periodic reporting" {
+  :Aggregate closed shifts into\nweekly, fortnightly, monthly,\nquarterly, bi-yearly, annual reports;
+  :Profit / loss, debt, credit,\nexternal financing, trends and charts;
+}
+:Log out;
+stop
+@enduml

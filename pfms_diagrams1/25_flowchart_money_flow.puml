@@ -1,0 +1,37 @@
+@startuml 25_flowchart_money_flow
+title PFMS - Flowchart: Money Flow per Shift (revenue, credit, expenses, banking)
+skinparam shadowing false
+
+start
+:Service delivered (per department);
+:Record quantity x price\n(price may be overridden, e.g. OPD treatment);
+switch (How was it paid?)
+case (Cash)
+  :Add to cash revenue;
+case (MTN MoMo)
+  :Add to MTN revenue;
+case (Airtel Money)
+  :Add to Airtel Money revenue;
+case (Airtel Merchant)
+  :Add to Airtel Merchant revenue;
+case (Credit)
+  :Add to credit given;
+  :Debtors balance increases;
+endswitch
+:Gross revenue = sum of all channels + credit;
+
+:Record debt recovered (cash / mobile money);
+:Debtors balance decreases;
+
+:Record expenses with payment channel\n(cash, MTN, Airtel Money, Airtel Merchant);
+:Cash available = cash revenue + cash debt recovered - cash expenses;
+:Count cash on hand;
+if (Counted = expected?) then (yes)
+else (no)
+  :Record variance and explanation;
+endif
+:Bank the cash, record deposit;
+:Close shift;
+:Feed profit / loss, debt, credit and\nexternal financing reports;
+stop
+@enduml

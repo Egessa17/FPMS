@@ -1,0 +1,58 @@
+name: pfms-ci
+services:
+  app:
+    build: .
+    environment:
+      APP_ENV: testing
+      APP_DEBUG: 'false'
+      APP_KEY: base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+      APP_URL: http://localhost:8018
+      DB_HOST: test-db
+      DB_DATABASE: pfms_test
+      DB_USERNAME: pfms_test
+      DB_PASSWORD: synthetic-local-test-password
+      DB_SSLMODE: disable
+      CACHE_STORE: array
+      SESSION_DRIVER: array
+      QUEUE_CONNECTION: sync
+      MAIL_MAILER: array
+      RESTORE_DB_HOST: restore-test-db
+      RESTORE_DB_PASSWORD: synthetic-local-test-password
+    volumes:
+      - .:/app
+      - ci-vendor:/app/vendor
+    ports:
+      - '127.0.0.1:8018:8080'
+    depends_on:
+      test-db:
+        condition: service_healthy
+      restore-test-db:
+        condition: service_healthy
+  test-db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: pfms_test
+      POSTGRES_USER: pfms_test
+      POSTGRES_PASSWORD: synthetic-local-test-password
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -U pfms_test -d pfms_test']
+      interval: 2s
+      timeout: 3s
+      retries: 30
+  restore-test-db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: pfms_restore
+      POSTGRES_USER: pfms_restore
+      POSTGRES_PASSWORD: synthetic-local-test-password
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -U pfms_restore -d pfms_restore']
+      interval: 2s
+      timeout: 3s
+      retries: 30
+volumes:
+  ci-vendor:

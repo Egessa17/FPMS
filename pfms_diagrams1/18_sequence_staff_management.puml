@@ -1,0 +1,32 @@
+@startuml 18_sequence_staff_management
+title PFMS - Sequence: Staff Register, Duty Roster and Performance Report
+skinparam shadowing false
+autonumber
+
+actor Administrator as ADM
+actor Directors as DIR
+participant "Web UI" as UI
+participant "Staff Service" as ST
+participant "Report Service" as RS
+database "Database" as DB
+participant "Audit Log" as AL
+
+ADM -> UI : Add staff (name, department, role)
+UI -> ST : addStaff(...)
+ST -> DB : save staff (active)
+ST -> AL : log(staff added)
+
+ADM -> UI : Deactivate staff (reason)
+UI -> ST : deactivate(staffId, reason)
+ST -> DB : status = INACTIVE (history kept)
+ST -> AL : log(staff deactivated)
+
+ADM -> UI : Assign staff on duty to shift
+UI -> ST : assignStaff(shiftId, staffIds)
+ST -> DB : save duty roster (active staff only)
+
+DIR -> UI : Staff performance report (scope, period)
+UI -> RS : staffPerformance(scope, period)
+RS -> DB : closed shifts + duty roster
+RS --> UI : shifts worked, department results while on duty
+@enduml

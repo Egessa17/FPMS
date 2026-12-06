@@ -1,0 +1,50 @@
+@startuml 24_flowchart_system_administrator
+title PFMS - Flowchart: System Administrator
+skinparam shadowing false
+
+start
+:Log in with password + email OTP;
+:Open health and security dashboard\n(no financial figures);
+repeat
+  :Choose task;
+  switch (Task?)
+  case (Users & access)
+    :View users, status and sessions;
+    switch (Action?)
+    case (New user)
+      :Create user, generate temporary password;
+    case (Forgotten password)
+      :Click "Regenerate password";
+      :Give user the new one-time password;
+    case (Email change request)
+      :Update email with reason;
+      :Old email is notified;
+    case (Access)
+      :Suspend or reactivate user;
+    endswitch
+    :Action logged;
+  case (Unlock request)
+    :Review request (date, shift, reason);
+    if (Approve?) then (yes)
+      :Unlock shift for correction;
+    else (no)
+      :Reject with reason;
+    endif
+    :Decision logged;
+  case (Health & security)
+    :Check uptime, errors, failed logins,\nattacks, vulnerabilities;
+    if (Problem found?) then (yes)
+      :Troubleshoot (server / front end);
+      :Block IP, lock account, patch,\nrestore backup or restart service;
+    else (no)
+    endif
+  case (Conflicts)
+    :Resolve duplicates or edit clashes\nusing metadata only;
+  case (Logs)
+    :Select log type and date range;
+    :Download PDF;
+  endswitch
+repeat while (Another task?) is (yes)
+:Log out;
+stop
+@enduml

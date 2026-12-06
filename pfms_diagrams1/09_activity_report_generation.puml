@@ -1,0 +1,49 @@
+@startuml 09_activity_report_generation
+title PFMS - Activity: Generate Financial Report
+skinparam shadowing false
+
+|Director / Administrator|
+start
+:Open Reports;
+:Select period type\n(Shift, Daily, Weekly, Fortnightly, Monthly,\nQuarterly, Bi-yearly, Annual);
+:Select date range / period;
+:Select scope\n(Day shift only, Night shift only,\nor Daily = Day + Night);
+:Choose comparison\n(previous period, same period last year,\nDay vs Night, department vs department);
+
+|PFMS|
+:Collect closed shifts in range;
+if (Any open or unlocked shifts?) then (yes)
+  :Mark report as PROVISIONAL\nand list the missing shifts;
+else (no)
+endif
+if (Payroll for period approved?) then (yes)
+  :Include payroll cost;
+else (no)
+  :Exclude payroll and flag "payroll pending approval";
+endif
+
+:Aggregate revenue\nby department, service and payment channel\n(Cash / MTN / Airtel Money / Airtel Merchant / Credit);
+:Aggregate expenses by category and payment channel\n(incl. payroll, purchases, requisition spend);
+:Compute profit / loss\n(revenue - expenses);
+:Compute credit given, debt recovered\nand debtors balance (accumulated or reduced);
+:Compute external financing\n(director loans received, repayments, outstanding);
+:Compute cash banked and variances;
+:Compute trends vs comparison\n(growth %, moving averages);
+:Compute performance comparison\nacross periods, shifts and departments;
+:Compute staff performance\n(shifts worked and department results\nwhile on duty);
+:Generate charts\n(profit / loss, revenue, debt, credit,\nexternal financing, payment-method mix,\ncomparison charts);
+:Assemble report with summary tables and charts;
+
+|Director / Administrator|
+:Preview report;
+if (Export?) then (yes)
+  |PFMS|
+  :Export to PDF / Excel;
+else (no)
+endif
+
+|PFMS|
+:Save to report archive;
+:Write audit log entry;
+stop
+@enduml

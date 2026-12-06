@@ -1,0 +1,43 @@
+@startuml 20_sequence_sysadmin_user_management
+title PFMS - Sequence: System Administrator User Management
+skinparam shadowing false
+autonumber
+
+actor "System Administrator" as SA
+actor User as U
+participant "Admin Console" as UI
+participant "Auth Service" as AS
+participant "Email Service" as EM
+database "Database" as DB
+participant "Audit Log" as AL
+
+== Monitor users ==
+SA -> UI : Open user list
+UI -> AS : listUsers(), activeSessions()
+AS --> UI : accounts, status, last login, failed attempts
+
+== Forgotten password ==
+U -> SA : reports forgotten password
+SA -> UI : Click "Regenerate password" on the user's account
+UI -> AS : regeneratePassword(userId)
+AS -> DB : new hashed temp password, mustChange = true, end old sessions
+AS -> AL : log(password regenerated, by SA)
+AS --> SA : new one-time password
+SA -> U : hand over securely
+note right of U : next login = OTP to registered email,\nthen forced password change
+
+== Change email on request ==
+U -> SA : requests email change
+SA -> UI : Update email (reason)
+UI -> AS : changeEmail(userId, newEmail, reason)
+AS -> DB : save new email (unverified)
+AS -> EM : notify old email of the change
+AS -> AL : log(email changed, old, new, reason)
+note right of AS : next login OTP goes to the new email
+
+== Control access ==
+SA -> UI : Suspend or reactivate user
+UI -> AS : setAccess(userId, suspended / active)
+AS -> DB : update status, end sessions if suspended
+AS -> AL : log(access change, reason)
+@enduml

@@ -1,0 +1,46 @@
+@startuml 13_activity_system_health
+title PFMS - Activity: System Health, Security Monitoring and Troubleshooting
+skinparam shadowing false
+
+|PFMS Monitoring|
+start
+:Collect metrics continuously\n(uptime, response time, server load,\nDB health, backup status);
+:Capture errors and failures\n(front end and server side);
+:Detect security events\n(failed-login bursts, suspicious IPs,\nbrute-force or injection attempts,\nunauthorised access);
+:Scan for vulnerabilities\n(outdated components, weak configuration);
+if (Threshold breached,\nfailure or attack?) then (yes)
+  :Raise alert to System Administrator;
+else (no)
+  :Update health and security dashboard;
+  stop
+endif
+
+|System Administrator|
+:Open health and security dashboard\n(no financial figures shown);
+:Inspect error, attack and user logs\n(amounts and personal data masked);
+if (Cause identified?) then (yes)
+else (no)
+  :Run diagnostics\n(server, database, network, front end);
+endif
+if (Attack or compromised account?) then (yes)
+  :Block IP, lock account, reset credentials;
+else (no)
+endif
+if (Data conflict, e.g. duplicate shift or edit clash?) then (yes)
+  :Resolve conflict by metadata\n(date, shift, user, version);
+else (no)
+endif
+:Apply fix\n(restart service, restore backup,\npatch, revert deployment);
+
+|PFMS Monitoring|
+:Verify system is healthy;
+:Write audit log entry;
+
+|System Administrator|
+if (Accountability report needed?) then (yes)
+  :Download security / user / vulnerability logs as PDF;
+else (no)
+endif
+:Close incident with notes;
+stop
+@enduml

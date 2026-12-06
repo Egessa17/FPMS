@@ -1,0 +1,14 @@
+.env
+.env.*
+!.env.example
+.git
+vendor
+node_modules
+.scaffold
+.runtime
+storage
+private-data
+*.sql
+*.csv
+*.xlsx
+*.postman_environment.json

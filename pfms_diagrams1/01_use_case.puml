@@ -1,0 +1,173 @@
+@startuml 01_use_case
+title PFMS - Use Case Diagram (Palace Medical Centre)
+left to right direction
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+actor "System Administrator\n(technical only,\nno financial figures)" as SA
+actor "Administrator" as ADM
+actor "Directors\n(A, B, C)" as DIR
+
+rectangle "Palace Financial Management System (PFMS)" {
+
+  package "System Health & Access (technical)" {
+    usecase "Log in (role-based)" as UC01
+    usecase "Manage users & roles" as UC02
+    usecase "Monitor system health\n& usage" as UC03
+    usecase "View failures & error logs\n(figures masked)" as UC04
+    usecase "Troubleshoot (server / front end)" as UC05
+    usecase "Manage backups & restore" as UC06
+    usecase "Resolve data conflicts\n(duplicates, edit clashes)" as UC07
+    usecase "Unlock closed shift" as UC08
+    usecase "Create users & generate\ninitial credentials" as UC33
+    usecase "Change password\nat first login" as UC34
+    usecase "Verify email OTP (2FA)" as UC43
+    usecase "Monitor attacks & vulnerabilities" as UC35
+    usecase "View user activity logs" as UC36
+    usecase "Download security & audit\nlogs (PDF)" as UC37
+    usecase "Verify email with OTP\n(first login)" as UC49
+    usecase "Change user email" as UC50
+    usecase "Reset password\n(generate new one-time password)" as UC51
+    usecase "Suspend / reactivate\nuser access" as UC44
+    usecase "Monitor user accounts\n& sessions" as UC45
+  }
+
+
+  package "Setup" {
+    usecase "Add / remove departments\n& services" as UC09
+    usecase "Set service prices" as UC10
+    usecase "Manage staff register\n(add / deactivate by department)" as UC40
+    usecase "Assign staff on duty\nto shift" as UC41
+    usecase "View staff performance\nby shift" as UC42
+  }
+
+  package "Shift Operations" {
+    usecase "Open shift (Day / Night)" as UC11
+    usecase "Record service revenue\nby payment channel" as UC12
+    usecase "Record credit given" as UC13
+    usecase "Record debt recovered" as UC14
+    usecase "Record expenses\nby payment channel" as UC15
+    usecase "Record pharmacy sales" as UC16
+    usecase "Reconcile cash & record banking" as UC17
+    usecase "Close shift (locks it)" as UC18
+  }
+
+  package "Requisitions, Invoices & Purchases" {
+    usecase "Submit requisition" as UC19
+    usecase "Approve / reject requisition" as UC20
+    usecase "Record supplier invoice\n& payment" as UC21
+    usecase "Record pharmacy purchases\n& internal purchases" as UC22
+  }
+
+  package "Director Loans (External Financing)" {
+    usecase "Record director loan" as UC23
+    usecase "Record loan repayment" as UC24
+  }
+
+  package "Payroll" {
+    usecase "Prepare payroll\n(PAYE, NSSF, advances)" as UC25
+    usecase "Submit payroll for approval" as UC26
+    usecase "Approve / reject payroll" as UC27
+    usecase "View payroll & payslips" as UC28
+  }
+
+  package "Reports & Analytics" {
+    usecase "View dashboard & trends" as UC29
+    usecase "Generate financial report\n(by period)" as UC30
+    usecase "View trends, charts & graphs" as UC31
+    usecase "Export report (PDF / Excel)" as UC32
+    usecase "Select report scope\n(Day / Night / Daily)" as UC38
+    usecase "Compare performance\n(periods, shifts, departments)" as UC39
+  }
+}
+
+SA --> UC01
+SA --> UC02
+SA --> UC03
+SA --> UC04
+SA --> UC05
+SA --> UC06
+SA --> UC07
+SA --> UC08
+SA --> UC33
+SA --> UC35
+SA --> UC36
+SA --> UC37
+SA --> UC34
+SA --> UC50
+SA --> UC51
+SA --> UC44
+SA --> UC45
+
+ADM --> UC01
+ADM --> UC09
+ADM --> UC10
+ADM --> UC40
+ADM --> UC41
+ADM --> UC42
+ADM --> UC11
+ADM --> UC12
+ADM --> UC13
+ADM --> UC14
+ADM --> UC15
+ADM --> UC16
+ADM --> UC17
+ADM --> UC18
+ADM --> UC19
+ADM --> UC21
+ADM --> UC22
+ADM --> UC23
+ADM --> UC24
+ADM --> UC25
+ADM --> UC26
+ADM --> UC28
+ADM --> UC29
+ADM --> UC30
+ADM --> UC34
+ADM --> UC38
+ADM --> UC39
+
+DIR --> UC01
+DIR --> UC20
+DIR --> UC27
+DIR --> UC28
+DIR --> UC29
+DIR --> UC30
+DIR --> UC42
+DIR --> UC34
+DIR --> UC38
+DIR --> UC39
+
+UC12 .> UC11 : <<include>>
+UC13 .> UC12 : <<extend>>
+UC18 .> UC17 : <<include>>
+UC15 .> UC19 : <<extend>>
+UC26 .> UC25 : <<include>>
+UC31 .> UC30 : <<include>>
+UC32 .> UC30 : <<extend>>
+UC08 .> UC18 : <<extend>>
+UC01 <. UC34 : <<extend>>
+UC37 .> UC36 : <<extend>>
+UC30 .> UC38 : <<include>>
+UC39 .> UC31 : <<extend>>
+UC01 .> UC33 : <<include>>
+UC34 .> UC49 : <<include>>
+UC51 .> UC45 : <<extend>>
+UC01 .> UC43 : <<include>>
+UC11 .> UC41 : <<include>>
+UC25 .> UC40 : <<include>>
+UC42 .> UC30 : <<extend>>
+
+note right of UC08
+  Closed shifts are read-only.
+  System Administrator unlocks only
+  after a request, seeing date, shift
+  and reason - not amounts.
+end note
+note bottom of DIR
+  Directors are read-only except for
+  approving requisitions and payroll.
+  Any one Director may approve;
+  every decision is logged.
+end note
+@enduml

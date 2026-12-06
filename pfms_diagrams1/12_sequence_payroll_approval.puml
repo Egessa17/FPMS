@@ -1,0 +1,33 @@
+@startuml 12_sequence_payroll_approval
+title PFMS - Sequence: Payroll Approval
+skinparam shadowing false
+autonumber
+
+actor Administrator as ADM
+actor "Any Director" as DIR
+participant "Web UI" as UI
+participant "Payroll Service" as PS
+database "Database" as DB
+participant "Audit Log" as AL
+participant "Reporting Service" as RP
+
+ADM -> UI : Prepare payroll (month)
+UI -> PS : calculate(month, inputs)
+PS -> DB : save DRAFT (PAYE, NSSF, net pay)
+ADM -> UI : Submit for approval
+UI -> PS : submit(payrollId)
+PS -> DB : status = SUBMITTED
+PS -> DIR : notify all Directors
+
+DIR -> UI : Review payroll
+UI -> PS : decide(payrollId, approve / reject, note)
+PS -> AL : log(director, decision, time, note)
+alt approved
+  PS -> DB : status = APPROVED, approvedBy = director
+  PS -> RP : include in expenses and reports
+  PS --> ADM : approved, payslips available
+else rejected
+  PS -> DB : status = REJECTED, reason
+  PS --> ADM : rejected with reason
+end
+@enduml

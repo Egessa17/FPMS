@@ -1,0 +1,34 @@
+@startuml 05_activity_requisition
+title PFMS - Activity: Requisition to Expense
+skinparam shadowing false
+
+|Administrator|
+start
+:Capture requisition request\n(item, amount, requester, department);
+:Submit requisition;
+
+|PFMS|
+:Save as "Pending";
+:Notify Directors;
+
+|Directors|
+:Review requisition;
+if (Approve?) then (yes)
+  |PFMS|
+  :Mark "Approved" by that Director\n(name, time, note logged);
+  |Administrator|
+  :Pay using Cash / MTN / Airtel Money / Airtel Merchant;
+  :Record as expense in the shift\n(with payment channel);
+  :Attach supplier invoice if any;
+  |PFMS|
+  :Link expense to requisition;
+else (no)
+  |PFMS|
+  :Mark "Rejected" with reason;
+endif
+
+|PFMS|
+:Include in end-of-day approved / rejected summary;
+:Write audit log entry;
+stop
+@enduml

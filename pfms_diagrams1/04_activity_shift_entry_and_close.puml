@@ -1,0 +1,59 @@
+@startuml 04_activity_shift_entry_and_close
+title PFMS - Activity: Shift Entry, Reconciliation & Close
+skinparam shadowing false
+
+|Administrator|
+start
+:Read shift figures from HMS / shift book;
+:Select date and shift (Day / Night);
+
+|PFMS|
+if (Shift already exists?) then (closed)
+  |Administrator|
+  :Request unlock from System Administrator;
+  stop
+else (no / still draft)
+  :Open draft shift;
+endif
+
+|Administrator|
+:Select staff on duty per department\nfrom the active staff register (one or more);
+repeat
+  :Select department\n(skip if no shift that department);
+  :Add service line\n(service, quantity, price);
+  :Split quantity by payment channel\n(Cash / MTN / Airtel Money / Airtel Merchant / Credit);
+  |PFMS|
+  :Validate split quantities = service quantity;
+  :Update department & channel totals;
+  |Administrator|
+repeat while (More services?) is (yes)
+->no;
+
+:Record debt recovered (cash / mobile money);
+:Record pharmacy sales received;
+:Record expenses with payment channel;
+:Enter cash counted and amount banked;
+
+|PFMS|
+:Compute gross revenue, totals per channel,\ncredit given, expected cash, expected banking;
+if (Variance = 0?) then (yes)
+else (no)
+  |Administrator|
+  :Enter variance explanation;
+  |PFMS|
+endif
+
+|Administrator|
+:Review shift summary and submit;
+
+|PFMS|
+:Close and lock shift;
+:Update debt balance;
+:Write audit log entry;
+:Refresh dashboard and reports;
+:Notify Directors (read-only summary);
+
+|Directors|
+:View shift summary;
+stop
+@enduml

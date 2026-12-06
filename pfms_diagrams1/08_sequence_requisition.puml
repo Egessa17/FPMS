@@ -1,0 +1,35 @@
+@startuml 08_sequence_requisition
+title PFMS - Sequence: Requisition Approval and Payment
+skinparam shadowing false
+autonumber
+
+actor Administrator as ADM
+actor Directors as DIR
+participant "Web UI" as UI
+participant "Requisition Service" as RQ
+participant "Expense Service" as EX
+database "Database" as DB
+participant "Audit Log" as AL
+
+ADM -> UI : New requisition
+UI -> RQ : submit(requisition)
+RQ -> DB : save "Pending"
+RQ -> DIR : notify
+
+DIR -> UI : Any one Director opens pending list
+UI -> RQ : decide(id, approve/reject, note)
+RQ -> DB : update status
+RQ -> AL : log decision (director, time, note)
+
+alt approved
+  RQ --> ADM : approved
+  ADM -> UI : Record payment (channel, amount, invoice)
+  UI -> EX : recordExpense(requisitionId, channel, amount)
+  EX -> DB : save expense in current shift
+  EX -> AL : log expense
+else rejected
+  RQ --> ADM : rejected with reason
+end
+
+RQ --> ADM : end-of-day approved / rejected summary
+@enduml

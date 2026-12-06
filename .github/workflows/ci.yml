@@ -1,0 +1,71 @@
+name: PFMS checks
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Tests and production build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22.21.0'
+          cache: npm
+      - name: Check repository exclusions
+        shell: bash
+        run: |
+          set -euo pipefail
+          forbidden=$(git ls-files | grep -E '(^|/)(\.env($|\.)|auth\.json$)|(^|/)(vendor|node_modules|\.runtime|private-data)/|^storage/app/private/.+|\.(pem|key|p12|pfx|dump|backup|xlsx|xls)$' | grep -vE '(^|/)\.env\.example$|/\.gitignore$' || true)
+          if [ -n "$forbidden" ]; then
+            printf 'Remove these private/generated files from Git:\n%s\n' "$forbidden"
+            exit 1
+          fi
+      - name: Install frontend dependencies
+        run: npm ci
+      - name: Frontend logic tests
+        run: npm run test:frontend
+      - name: Production frontend build
+        run: npm run build
+      - name: Build PHP 8.4 test environment
+        run: docker compose -f compose.ci.yaml build app
+      - name: Start isolated test databases
+        run: docker compose -f compose.ci.yaml up -d --wait test-db restore-test-db
+      - name: Install locked PHP dependencies
+        run: docker compose -f compose.ci.yaml run --rm -T app composer install --no-interaction --prefer-dist --no-progress
+      - name: Validate Composer configuration
+        run: docker compose -f compose.ci.yaml run --rm -T app composer validate --no-check-publish
+      - name: Laravel test suite
+        run: docker compose -f compose.ci.yaml run --rm -T app php artisan test --compact
+      - name: Start synthetic browser preview
+        run: |
+          docker compose -f compose.ci.yaml up -d app
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://localhost:8018/ > /dev/null; then break; fi
+            sleep 2
+          done
+          curl --fail --silent http://localhost:8018/ > /dev/null
+          google-chrome --headless=new --disable-gpu --no-sandbox --no-first-run --remote-debugging-address=127.0.0.1 --remote-debugging-port=9229 --user-data-dir="$RUNNER_TEMP/pfms-browser" > "$RUNNER_TEMP/pfms-chrome.log" 2>&1 &
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:9229/json/version > /dev/null; then break; fi
+            sleep 1
+          done
+          curl --fail --silent http://127.0.0.1:9229/json/version > /dev/null
+      - name: Synthetic browser workflows
+        run: npm run test:browser
+      - name: Stop disposable CI services
+        if: always()
+        run: docker compose -f compose.ci.yaml down --volumes --remove-orphans

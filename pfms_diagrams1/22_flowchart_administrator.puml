@@ -1,0 +1,57 @@
+@startuml 22_flowchart_administrator
+title PFMS - Flowchart: Administrator
+skinparam shadowing false
+
+start
+:Log in with password + email OTP;
+repeat
+  :Choose task;
+  switch (Task?)
+  case (Services & staff)
+    :Add / remove departments and services,\nset prices;
+    :Add / deactivate staff per department;
+  case (Shift entry)
+    :Select date and shift (Day / Night);
+    if (Shift already closed?) then (yes)
+      :Request unlock from System Administrator;
+    else (no)
+      :Select staff on duty per department;
+      repeat
+        :Select department and service;
+        :Enter quantity and price;
+        :Split by channel\n(Cash / MTN / Airtel Money /\nAirtel Merchant / Credit);
+        if (Split = quantity?) then (no)
+          :Correct split;
+        else (yes)
+        endif
+      repeat while (More services?) is (yes)
+      :Enter debt recovered, pharmacy sales,\nexpenses (with channel);
+      :Enter cash counted and amount banked;
+      if (Variance = 0?) then (no)
+        :Enter variance explanation;
+      else (yes)
+      endif
+      :Submit and close shift;
+    endif
+  case (Requisitions & invoices)
+    :Submit requisition or record supplier invoice;
+    :Wait for Director decision;
+    if (Approved?) then (yes)
+      :Pay and record expense with channel;
+    else (no)
+      :Note rejection reason;
+    endif
+  case (Director loans)
+    :Record loan received or repayment made;
+  case (Payroll)
+    :Load active staff, enter advances / allowances;
+    :System computes PAYE, NSSF, net pay;
+    :Submit for Director approval;
+  case (Reports)
+    :Select scope (Day / Night / Daily),\nperiod and comparison;
+    :View charts, trends, export PDF / Excel;
+  endswitch
+repeat while (Another task?) is (yes)
+:Log out;
+stop
+@enduml

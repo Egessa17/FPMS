@@ -1,0 +1,42 @@
+@startuml 11_activity_payroll_approval
+title PFMS - Activity: Payroll Preparation and Director Approval
+skinparam shadowing false
+
+|Administrator|
+start
+:Select payroll month;
+:Load active staff from the staff register\n(with gross pay);
+:Enter advances, medical deductions, allowances;
+
+|PFMS|
+:Compute PAYE (income bands),\nNSSF 5% employee and 10% employer,\nand net pay;
+:Save payroll as DRAFT;
+
+|Administrator|
+:Review totals;
+:Submit payroll for approval;
+
+|PFMS|
+:Set status SUBMITTED (locked from editing);
+:Notify all Directors;
+
+|Directors|
+:Any one Director reviews\npayroll summary and payslips;
+if (Approve?) then (yes)
+  |PFMS|
+  :Log approval\n(Director name, time, note);
+  :Set status APPROVED;
+  :Make payslips available;
+  :Include payroll in expenses and reports;
+else (no)
+  |PFMS|
+  :Log rejection\n(Director name, time, reason);
+  :Set status REJECTED;
+  |Administrator|
+  :Correct payroll and resubmit;
+endif
+
+|PFMS|
+:Write audit log entry;
+stop
+@enduml

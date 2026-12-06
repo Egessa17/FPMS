@@ -1,0 +1,46 @@
+@startuml 15_sequence_user_provisioning_login
+title PFMS - Sequence: Provision User and First Login (password + email verification)
+skinparam shadowing false
+autonumber
+
+actor "System Administrator" as SA
+actor "User\n(Administrator / Director)" as U
+participant "Login Screen" as UI
+participant "Auth Service" as AS
+participant "Email Service" as EM
+database "Database" as DB
+participant "Audit Log" as AL
+
+SA -> UI : Create user (name, role)
+UI -> AS : createUser(name, role)
+AS -> DB : save user, hashed temp password, mustChange = true
+AS -> AL : log(user created, by SA)
+AS --> SA : username + temporary password
+SA -> U : hand over credentials securely
+
+U -> UI : username + temporary password
+UI -> AS : authenticate(...)
+AS -> DB : verify hash
+alt valid
+  AS --> UI : set new password + email
+  U -> UI : new password, email, click Update
+  UI -> AS : requestUpdate(newPassword, email)
+  AS -> DB : store pending password + pending email
+  AS -> EM : send OTP to email
+  EM --> U : OTP email
+  U -> UI : enter OTP
+  UI -> AS : verifyOtp(otp)
+  alt OTP valid
+    AS -> DB : activate new hash, save verified email, mustChange = false
+    AS -> AL : log(password changed, email verified)
+    AS --> UI : session with role permissions
+  else OTP invalid or expired
+    AS -> AL : log(failed OTP)
+    AS --> UI : error, retry
+  end
+else invalid
+  AS -> AL : log(failed login)
+  AS -> SA : alert if repeated failures (lock)
+  AS --> UI : error
+end
+@enduml

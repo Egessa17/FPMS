@@ -1,0 +1,46 @@
+@startuml 06_sequence_shift_close
+title PFMS - Sequence: Record and Close a Shift
+skinparam shadowing false
+autonumber
+
+actor Administrator as ADM
+participant "Web UI" as UI
+participant "Shift Service" as SS
+participant "Reconciliation\nService" as RS
+database "Database" as DB
+participant "Audit Log" as AL
+participant "Reporting Service" as RP
+actor Directors as DIR
+
+ADM -> UI : Select date + shift
+UI -> SS : openShift(date, shift)
+SS -> DB : check existing shift
+alt shift closed
+  SS --> UI : locked (request unlock)
+else new or draft
+  SS --> UI : draft shift
+end
+
+ADM -> UI : Select staff on duty per department
+UI -> SS : assignStaff(shiftId, staffIds)
+SS -> DB : save duty roster (active staff only)
+
+loop each service line
+  ADM -> UI : service, qty, channel split
+  UI -> SS : addLine(...)
+  SS -> DB : validate price & save line
+end
+
+ADM -> UI : debt recovered, expenses, cash counted, banked
+UI -> RS : reconcile(shiftId)
+RS -> DB : read lines, expenses
+RS --> UI : totals, credit, expected cash, variance
+
+ADM -> UI : Submit / close
+UI -> SS : closeShift(shiftId)
+SS -> DB : set status = CLOSED, update debt balance
+SS -> AL : log(close, user, time)
+SS -> RP : refresh(dashboard, reports)
+RP -> DIR : read-only summary available
+SS --> UI : shift closed
+@enduml

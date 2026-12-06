@@ -1,0 +1,35 @@
+@startuml 07_sequence_unlock_shift
+title PFMS - Sequence: Unlock a Closed Shift
+skinparam shadowing false
+autonumber
+
+actor Administrator as ADM
+actor "System Administrator" as SA
+participant "Web UI" as UI
+participant "Shift Service" as SS
+database "Database" as DB
+participant "Audit Log" as AL
+participant "Reporting Service" as RP
+
+ADM -> UI : Request unlock (shift, reason)
+UI -> SS : requestUnlock(shiftId, reason)
+SS -> DB : save request "Pending"
+SS -> SA : notify (date, shift, reason only)
+
+SA -> UI : Review request (amounts masked)
+alt approved
+  UI -> SS : unlock(shiftId)
+  SS -> DB : status = REOPENED, keep previous version
+  SS -> AL : log(unlock, approver, reason)
+  SS --> ADM : shift editable
+  ADM -> UI : correct entries
+  UI -> SS : closeShift(shiftId)
+  SS -> DB : save new version, status = CLOSED
+  SS -> AL : log(corrections, before/after)
+  SS -> RP : recompute affected reports
+else rejected
+  UI -> SS : reject(shiftId, reason)
+  SS -> AL : log(reject)
+  SS --> ADM : request declined
+end
+@enduml

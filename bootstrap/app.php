@@ -6,6 +6,7 @@ use App\Exceptions\ShiftException;
 use App\Http\Middleware\NoStoreAccessResponses;
 use App\Http\Middleware\ObserveOperations;
 use App\Http\Middleware\RequireActiveAccount;
+use App\Http\Middleware\RequirePersistentArtifacts;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Foundation\Application;
@@ -18,11 +19,14 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 
 return Application::configure(basePath: dirname(__DIR__))
-    ->withRouting(web: __DIR__.'/../routes/web.php', api: __DIR__.'/../routes/api.php', apiPrefix: 'api/v1', commands: __DIR__.'/../routes/console.php')
+    ->withRouting(web: __DIR__.'/../routes/web.php', api: __DIR__.'/../routes/api.php', apiPrefix: 'api/v1', commands: __DIR__.'/../routes/console.php', health: '/up')
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->append(ObserveOperations::class);
+        if (env('TRUST_RENDER_PROXY', false)) {
+            $middleware->trustProxies(at: '*', headers: Request::HEADER_X_FORWARDED_FOR | Request::HEADER_X_FORWARDED_PROTO | Request::HEADER_X_FORWARDED_PORT);
+        }
         $middleware->alias(['account.active' => RequireActiveAccount::class]);
-        $middleware->api(append: [NoStoreAccessResponses::class]);
+        $middleware->api(append: [NoStoreAccessResponses::class, RequirePersistentArtifacts::class]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->respond(fn (Response $response) => ObserveOperations::headers(request(), $response));

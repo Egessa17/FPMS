@@ -1,0 +1,35 @@
+name: Deploy demo manually
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: Deploy this checked main commit to the real-database demo
+        required: true
+        type: boolean
+        default: false
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: fpms-demo-deployment
+  cancel-in-progress: false
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main' && inputs.confirm
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22.21.0'
+      - name: Verify CI, deploy exact commit and check public service
+        env:
+          CONFIRM_DEPLOY: ${{ inputs.confirm }}
+          GITHUB_TOKEN: ${{ github.token }}
+          RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
+          RENDER_SERVICE_ID: ${{ vars.RENDER_SERVICE_ID }}
+          DEMO_URL: ${{ vars.DEMO_URL }}
+        run: node .github/deploy.mjs

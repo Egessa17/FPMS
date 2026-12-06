@@ -33,6 +33,74 @@ After pushing, open the repository's **Actions** tab, select **PFMS checks**, an
 
 Local validation for this preparation: 183 Laravel tests passed (1,436 assertions), seven frontend logic tests passed, Composer validation passed and the production frontend build passed. Workflow YAML and the CI Compose configuration parsed successfully. The GitHub-hosted run can only be confirmed after your manual push.
 
+## Phase 2 deployment preparation: free public demonstration
+
+The hosted demonstration uses the existing Supabase database. Every approved financial write is real. `Dockerfile.render` builds React and Laravel into one Apache/PHP 8.4 image with a supervised mail queue worker. `render.yaml` selects Render Free in Frankfurt, `main`, `/up` health checks and automatic deployment **off**. Local Docker configuration is unchanged. The image does not copy `.env`, cached configuration, private storage or database exports, and startup never migrates, seeds or resets the database.
+
+Uploads and all file exports/downloads are explicitly deferred for the hosted demo, as requested. `HOSTED_ARTIFACTS_ENABLED=false` hides those actions and rejects their API routes; on-screen reports, charts and ordinary records remain available. Original local files are not deleted or uploaded. Do not turn this flag on until persistent private storage and access to existing artifacts are configured.
+
+The demo container intentionally does not run the scheduler: scheduled backups, restore verification, monitoring scans and retention jobs are not provided by this free host. Existing local schedules remain local. The queue worker runs only while the free web service is awake. Sleeping/restarting services, email-provider quotas and cold starts mean this configuration does not guarantee four-second responses or scheduled recovery. Live backup verification remains pending. The public `/deployment-status` endpoint discloses only a validated Git commit ID, not account/configuration data.
+
+### 1. Set up OTP email
+
+Create a free [Brevo account](https://www.brevo.com/). Add and verify a sender through **Settings → Senders, Domains & IPs → Senders**; use an email address you control and the display name **Palace Medical Centre**. Complete any provider activation requirements. Under **SMTP & API → SMTP**, copy the SMTP login and generate an SMTP key. Use the SMTP key, not your Brevo account password or an API key.
+
+The prepared configuration uses `smtp-relay.brevo.com`, port `2525`, scheme `smtp` and mandatory STARTTLS (`MAIL_REQUIRE_TLS=true`). Brevo supports port 2525; Render Free blocks 25/465/587. Brevo's free allowance is 300 email sends/day, subject to account verification and provider terms. A custom sender domain may require DNS verification; follow Brevo's instructions. Inbox delivery must still be verified after deployment. References: [sender setup](https://help.brevo.com/hc/en-us/articles/208836149-Create-a-new-sender-From-name-and-From-email), [SMTP troubleshooting](https://help.brevo.com/hc/en-us/articles/115000188150-Troubleshooting-Issues-with-Brevo-SMTP), [free allowance](https://help.brevo.com/hc/en-us/articles/208580669-FAQs-What-are-the-limits-of-the-Free-plan), [Render limits](https://render.com/docs/free).
+
+### 2. Push the prepared configuration manually
+
+```bash
+git status
+git add .
+git diff --cached --stat
+git commit -m "Prepare free public demo and manual deployment checks"
+git push origin main
+```
+
+Wait for both **Tests and production build** and **Public hosting image** under **PFMS checks** to pass. The latter builds the exact deployment container without runtime secrets. Neither job deploys it.
+
+### 3. Configure Render
+
+Sign in to Render with GitHub, grant access to `Egessa17/FPMS`, and choose **New → Web Service**, using that repository. Set runtime **Docker**, branch **main**, Dockerfile **Dockerfile.render**, region **Frankfurt**, instance **Free**, health path **/up**, and **Auto-Deploy: Off**. Leave Docker command overrides empty. `render.yaml` is also provided as a Blueprint alternative. Review the Free selection before proceeding; do not add paid workers, disks or cron services.
+
+Enter these values privately in Render's environment form. Copy secrets from the existing local `.env`; do not regenerate the application key:
+
+| Variable | Value |
+| --- | --- |
+| `APP_ENV` / `APP_DEBUG` | `production` / `false` |
+| `APP_URL` | Exact public `https://...onrender.com` origin for this service |
+| `APP_KEY` | **Existing local APP_KEY**, including `base64:`; required for existing encrypted records |
+| `TRUST_RENDER_PROXY` | `true` (only on Render, where direct container access is not public) |
+| `HOSTED_ARTIFACTS_ENABLED` | `false` |
+| `DB_HOST`, `DB_USERNAME`, `DB_PASSWORD` | Existing Supabase session-pooler connection values |
+| `DB_PORT`, `DB_DATABASE`, `DB_SSLMODE` | `5432`, `postgres`, `require` |
+| `CACHE_STORE`, `SESSION_DRIVER`, `QUEUE_CONNECTION` | `file`, `file`, `database` |
+| `LOG_CHANNEL`, `LOG_LEVEL` | `stderr`, `warning` |
+| `MAIL_MAILER`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_SCHEME` | `smtp`, `smtp-relay.brevo.com`, `2525`, `smtp` |
+| `MAIL_REQUIRE_TLS` | `true` |
+| `MAIL_USERNAME`, `MAIL_PASSWORD` | Brevo SMTP login and generated SMTP key |
+| `MAIL_FROM_ADDRESS`, `MAIL_FROM_NAME` | Verified sender email; `Palace Medical Centre` |
+
+Do not paste these secrets in chat, commit them, or add them to the CI workflow. Do not use the transaction pooler on port 6543. No new Supabase project or database is needed. Render supplies `PORT` and `RENDER_GIT_COMMIT` automatically. If the assigned public hostname differs from the chosen name, update `APP_URL` to match it.
+
+**Clicking Create Web Service / Apply Blueprint starts the initial deployment.** Treat that click as the manual Phase 3 deployment decision, after CI passes and the environment values are reviewed. Phase 2 preparation does not require clicking it. After creation, confirm Auto-Deploy remains Off.
+
+### 4. Configure later manual deployments
+
+After the service exists, create a Render API key with service-read, deployment-create and deployment-read permissions for this service, if scoped keys are available. In **GitHub → Settings → Secrets and variables → Actions**, add:
+
+| Type | Name | Value |
+| --- | --- | --- |
+| Secret | `RENDER_API_KEY` | Render API key (not a deploy-hook URL) |
+| Variable | `RENDER_SERVICE_ID` | Service ID beginning `srv-` from Render |
+| Variable | `DEMO_URL` | Exact HTTPS origin, without a path or trailing query |
+
+Only when you choose to publish, open **Actions → Deploy demo manually → Run workflow**, select **main**, tick the confirmation and run it. The script requires successful CI for that exact commit, confirms the service targets this repository/main with auto-deploy off, requests that commit, waits for Render, then checks the public commit, frontend and database connectivity. Failed checks fail the workflow; they do not automatically roll back database changes or retry deployments. Check Render if a run is interrupted after a deployment was requested.
+
+Post-deployment login/OTP and role checks remain manual and must use authorized accounts. No automated financial transactions are performed against Supabase. Keep the CI and Render service available for reviewing logs with secrets masked; never paste OTPs or environment dumps into issue reports.
+
+Phase 2 local validation: the public hosting image built and started successfully with synthetic configuration and the isolated test database. Root/liveness returned 200, the public revision matched, database health was connected, proxy-forwarded HTTPS assets were correct, demo file restrictions were advertised, and Apache plus the queue worker ran. Seventeen affected Laravel tests passed; the expanded three hosting tests passed again with 18 assertions. Eleven frontend/deployment logic tests and seven browser tests passed. Brevo's port 2525 completed a verified TLS 1.3 handshake without credentials or sending mail. Actual provider account activation, OTP delivery, Render deployment and live-database performance remain to be verified in Phase 3.
+
 ## Phase 8: React application
 
 Open http://localhost:8018 with the Docker application running. The interface uses PMC's supplied original logo (`public/pmc-logo.png`) in navigation and as the favicon, with blue navigation and green action buttons. The logo is copied unchanged; the interface palette is sampled visually from the supplied artwork, not an official colour specification.

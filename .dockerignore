@@ -12,3 +12,14 @@ private-data
 *.csv
 *.xlsx
 *.postman_environment.json
+public/build
+public/hot
+*.pem
+*.key
+*.p12
+*.pfx
+*.dump
+*.backup
+auth.json
+bootstrap/cache/*.php
+.phpunit.result.cache

@@ -1,0 +1,31 @@
+FROM node:22.21.0-bookworm-slim AS frontend
+WORKDIR /build
+COPY package.json package-lock.json .npmrc ./
+RUN npm ci
+COPY resources ./resources
+COPY vite.config.js ./
+RUN npm run build
+
+FROM php:8.4-apache-bookworm
+RUN apt-get update && apt-get install -y --no-install-recommends git unzip supervisor libpq-dev libzip-dev libicu-dev libonig-dev libxml2-dev libpng-dev libjpeg62-turbo-dev libfreetype6-dev fonts-liberation2 \
+    && docker-php-ext-configure gd --with-freetype --with-jpeg \
+    && docker-php-ext-install pdo_pgsql bcmath mbstring intl zip dom gd opcache \
+    && a2enmod rewrite \
+    && rm -rf /var/lib/apt/lists/*
+COPY --from=composer:2 /usr/bin/composer /usr/local/bin/composer
+COPY --from=postgres:17-bookworm /usr/lib/postgresql/17/bin/pg_dump /usr/local/bin/pg_dump
+COPY --from=postgres:17-bookworm /usr/lib/postgresql/17/bin/pg_restore /usr/local/bin/pg_restore
+COPY --from=postgres:17-bookworm /usr/lib/x86_64-linux-gnu/libpq.so.5* /usr/lib/x86_64-linux-gnu/
+WORKDIR /var/www/html
+COPY composer.json composer.lock ./
+RUN composer install --no-dev --no-scripts --no-interaction --prefer-dist --no-progress
+COPY . .
+COPY --from=frontend /build/public/build ./public/build
+COPY config/php-render.ini /usr/local/etc/php/conf.d/pfms.ini
+COPY config/apache-render.conf /etc/apache2/sites-available/000-default.conf
+COPY config/supervisor-render.conf /etc/supervisor/conf.d/pfms.conf
+RUN mkdir -p storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs storage/app/private bootstrap/cache \
+    && composer dump-autoload --no-dev --optimize --no-interaction \
+    && chown -R www-data:www-data storage bootstrap/cache
+EXPOSE 10000
+CMD ["bash", "config/start-render.sh"]

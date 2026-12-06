@@ -13,6 +13,16 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  hosting-image:
+    name: Public hosting image
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Build public hosting image without runtime secrets
+        run: docker build -f Dockerfile.render -t pfms-hosting-check .
   checks:
     name: Tests and production build
     runs-on: ubuntu-24.04
@@ -38,6 +48,8 @@ jobs:
         run: npm ci
       - name: Frontend logic tests
         run: npm run test:frontend
+      - name: Manual deployment guard tests
+        run: node --test tests/deployment.test.mjs
       - name: Production frontend build
         run: npm run build
       - name: Build PHP 8.4 test environment
